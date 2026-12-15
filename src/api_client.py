@@ -3,7 +3,16 @@
 requests/httpx (sync) are unsupported on Python Workers; only async fetch works.
 """
 
+import re
+from urllib.parse import quote
+
 from js import fetch
+
+# BLOG-01 en docs/seguridad.md: el slug sale de la URL del blog ya decodificado
+# (`/a%3Flimit%3D1000` llega como `a?limit=1000`) y se pegaba tal cual en la URL de la
+# API: parametros extra, `#` que corta el resto, `..` que sube de carpeta. El CMS genera
+# slugs con [a-z0-9-], asi que ningun slug real queda fuera.
+_SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9._~-]{0,199}")
 
 
 async def _get_json(url):
@@ -23,4 +32,6 @@ async def get_posts(base, limit, offset):
 
 
 async def get_post_by_slug(base, slug):
-    return await _get_json(f"{base}/api/entries/by-slug/{slug}")
+    if not _SLUG.fullmatch(slug or "") or ".." in slug:
+        return None  # la ruta responde la 404 de siempre
+    return await _get_json(f"{base}/api/entries/by-slug/{quote(slug, safe='')}")
