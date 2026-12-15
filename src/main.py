@@ -21,6 +21,23 @@ RSS_SIZE = 20
 SITE_URL = "https://blog.javierfuenzam.com"
 
 
+# BLOG-02 en docs/seguridad.md. El blog no usa JavaScript; los estilos van en un <style>
+# en linea (views.py); las imagenes de los escritos vienen de media.javierfuenzam.com u
+# otros hosts https.
+_CSP = ("default-src 'none'; style-src 'unsafe-inline'; img-src https: data:; base-uri 'none'; "
+        "form-action 'none'; frame-ancestors 'none'")
+
+
+@app.middleware("http")
+async def cabeceras_de_seguridad(request: Request, call_next):
+    resp = await call_next(request)
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    if resp.headers.get("content-type", "").startswith("text/html"):
+        resp.headers.setdefault("Content-Security-Policy", _CSP)
+        resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return resp
+
+
 def _base(request):
     return request.scope["env"].API_BASE
 

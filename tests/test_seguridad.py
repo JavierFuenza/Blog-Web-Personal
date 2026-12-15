@@ -219,7 +219,6 @@ def test_slug_invalido_no_sale_a_la_red(api_falsa, slug):
     assert api_falsa.pedidas == []
 
 
-@pendiente("BLOG-02", "el blog no manda cabeceras de seguridad (CSP, nosniff, frame-ancestors)")
 @pytest.mark.parametrize("ruta", ["/", "/hola", "/rss.xml", "/no-existe"])
 def test_cabeceras_de_seguridad(api_falsa, monkeypatch, ruta):
     async def get_posts(base, limit, offset):
