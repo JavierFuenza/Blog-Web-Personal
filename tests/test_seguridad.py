@@ -197,7 +197,6 @@ def test_post_con_enlace_javascript_se_neutraliza(api_falsa):
     assert status == 200 and sin_html_activo(html)
 
 
-@pendiente("BLOG-01", "el slug se pega sin codificar en la URL de la API (?, #, .. cambian la peticion)")
 @pytest.mark.parametrize("slug", ["a?limit=1000", "a#x", "..", ".", "a/../../api/posts", "a b"])
 def test_slug_no_altera_la_peticion_a_la_api(api_falsa, slug):
     asyncio.run(api_client.get_post_by_slug(API, slug))
@@ -207,6 +206,17 @@ def test_slug_no_altera_la_peticion_a_la_api(api_falsa, slug):
         assert partes.path.startswith("/api/entries/by-slug/")
         assert posixpath.normpath(partes.path) == partes.path
         assert partes.path.count("/") == 4 and " " not in partes.path
+
+
+def test_slug_valido_llega_intacto_a_la_api(api_falsa):
+    asyncio.run(api_client.get_post_by_slug(API, "mi-slug_1.2~x"))
+    assert api_falsa.pedidas == [f"{API}/api/entries/by-slug/mi-slug_1.2~x"]
+
+
+@pytest.mark.parametrize("slug", ["a?limit=1000", "a#x", "..", ".", "a/../../api/posts", "a b", "", None, "x" * 201])
+def test_slug_invalido_no_sale_a_la_red(api_falsa, slug):
+    assert asyncio.run(api_client.get_post_by_slug(API, slug)) is None
+    assert api_falsa.pedidas == []
 
 
 @pendiente("BLOG-02", "el blog no manda cabeceras de seguridad (CSP, nosniff, frame-ancestors)")
