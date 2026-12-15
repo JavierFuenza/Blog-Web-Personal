@@ -12,7 +12,9 @@ import pagination
 import feed
 import views
 
-app = FastAPI()
+# BLOG-04 en docs/seguridad.md: sin /docs, /redoc ni /openapi.json (Swagger carga JS de un
+# CDN en este origen). Con eso, /docs cae en /{slug} y responde la 404 del blog.
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 PAGE_SIZE = 10
 RSS_SIZE = 20

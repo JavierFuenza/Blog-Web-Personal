@@ -236,7 +236,6 @@ def test_cabeceras_de_seguridad(api_falsa, monkeypatch, ruta):
         assert h.get("referrer-policy")
 
 
-@pendiente("BLOG-04", "FastAPI publica /docs y /openapi.json (Swagger carga JS de un CDN en este origen)")
 @pytest.mark.parametrize("ruta", ["/docs", "/redoc", "/openapi.json"])
 def test_sin_documentacion_automatica(api_falsa, ruta):
     status, _, html = pedir(ruta)
