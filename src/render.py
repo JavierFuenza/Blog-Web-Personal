@@ -14,9 +14,10 @@ _TAG_RE = re.compile(r"<[^>]+>")
 _md = mistune.create_markdown(escape=True)
 
 
-# Note: mistune escape=True escapes raw HTML but does NOT neutralize
-# javascript: URLs in markdown links. Safe while the author is the sole
-# trusted CMS user; revisit (link-scheme allowlist) if authorship widens.
+# mistune 3 (pyproject.toml lo fija a >=3,<4: BLOG-03 en docs/seguridad.md) escapa el HTML
+# crudo con escape=True y neutraliza los esquemas peligrosos en enlaces e imagenes
+# (javascript:, vbscript:, data: -> "#harmful-link"). Con mistune 2 los enlaces
+# javascript: pasaban. tests/test_seguridad.py lo verifica.
 def to_html(body):
     """Render markdown `body` to safe HTML."""
     if not body:

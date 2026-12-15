@@ -108,7 +108,6 @@ def test_markdown_escapa_html_crudo(md):
     assert sin_html_activo(render.to_html(md))
 
 
-@pendiente("BLOG-03", "mistune no esta fijado a >=3: con mistune 2 los enlaces javascript: pasan")
 def test_mistune_fijado_a_version_segura():
     deps = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["dependencies"]
     mistune = next(d for d in deps if d.lower().startswith("mistune"))
